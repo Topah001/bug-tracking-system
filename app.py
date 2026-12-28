@@ -74,7 +74,10 @@ def list_bugs(filters=None,path=DB_PATH):
  query=str(scalar(filters.get('q',''))).strip()
  if query:where.append('(title LIKE ? OR description LIKE ?)');args.extend(['%'+query+'%','%'+query+'%'])
  sql='SELECT * FROM bugs'+(' WHERE '+' AND '.join(where) if where else '')+' ORDER BY CASE priority WHEN \'critical\' THEN 0 WHEN \'high\' THEN 1 WHEN \'medium\' THEN 2 ELSE 3 END,updated_at DESC'
- with connect(path) as db:return [dict(r) for r in db.execute(sql,args)]
+ with connect(path) as db:
+  rows=[dict(r) for r in db.execute(sql,args)]
+  for row in rows:row['comments']=[dict(r) for r in db.execute('SELECT * FROM comments WHERE bug_id=? ORDER BY id',(row['id'],))]
+  return rows
 def bug_detail(bug_id,path=DB_PATH):
  with connect(path) as db:
   bug=db.execute('SELECT * FROM bugs WHERE id=?',(bug_id,)).fetchone()

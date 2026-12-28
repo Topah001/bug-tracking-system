@@ -15,6 +15,7 @@ class BugTests(unittest.TestCase):
   comment=app.add_comment(bug['id'],{'author':'Demo Reviewer','body':'Confirmed in demo.'},self.db)
   self.assertEqual(comment['bug_id'],bug['id']);self.assertEqual(len(app.bug_detail(bug['id'],self.db)['comments']),1)
   rows=app.list_bugs({'status':'new','priority':'high','q':'clipped'},self.db);self.assertEqual([x['id'] for x in rows],[bug['id']])
+  self.assertEqual([c['body'] for c in rows[0]['comments']],['Confirmed in demo.'])
   self.assertEqual(app.list_bugs({'assignee':'Unassigned'},self.db)[0]['id'],bug['id'])
  def test_validation_and_unknown_issue(self):
   with self.assertRaises(ValueError):app.create_bug({'title':'','description':'d'},self.db)
